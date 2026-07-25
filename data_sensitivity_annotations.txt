@@ -1,0 +1,73 @@
+# SENSIBILIDADE DE DADOS — SYNTHEA DATASET
+# Anotação para VitalFlow — Health Data Engineering Project
+# Classificação: O QUE SERIA SENSÍVEL SE FOSSE REAL
+
+## PATIENTS.CSV
+
+| Coluna | Tipo | Sensibilidade | Razão |
+|--------|------|--------------|--------|
+| Id | Identificador | MÉDIA | UUID do paciente — identificador único |
+| BIRTHDATE | Data | ALTA | Data de nascimento é PII (informação pessoal identificável) |
+| SSN | Social Security Number | CRÍTICA | Número de segurança social — dado pessoal mais sensível |
+| DRIVERS | Carteira de motorista | ALTA | Identificador governamental |
+| PASSPORT | Passaporte | ALTA | Identificador governamental |
+| FIRST, LAST | Nome completo | ALTA | PII — identifica pessoa diretamente |
+| MAIDEN | Nome de solteira | MÉDIA | PII secundária |
+| ADDRESS, CITY, ZIP | Localização | ALTA | PII — endereço completo |
+| LAT, LON | Geolocalização | ALTA | PII — coordenadas precisas |
+| RACE, ETHNICITY | Dados demográficos | MÉDIA | Sensível em contextos de discriminação |
+| GENDER | Gênero | BAIXA | Menos sensível, mas ainda PII |
+| HEALTHCAR_EXPENSES | Custos | ALTA | Informação financeira sensível |
+
+## ENCOUNTERS.CSV
+
+| Coluna | Tipo | Sensibilidade | Razão |
+|--------|------|--------------|--------|
+| PATIENT | Referência | CRÍTICA | Linkagem a paciente específico |
+| PROVIDER | ID do provedor | MÉDIA | Identifica profissional |
+| START, STOP | Datas/horas | ALTA | Timeline de atendimento |
+| REASONDESCRIPTION | Descrição clínica | ALTA | Diagnóstico/queixa principal |
+| TOTAL_CLAIM_COST | Custo | ALTA | Informação financeira |
+
+## MEDICATIONS.CSV
+
+| Coluna | Tipo | Sensibilidade | Razão |
+|--------|------|--------------|--------|
+| PATIENT | Referência | CRÍTICA | Linkagem a paciente específico |
+| DESCRIPTION | Medicação | ALTA | Revela condição de saúde |
+| REASONDESCRIPTION | Indicação | ALTA | Diagnóstico subjacente |
+| DISPENSES, TOTALCOST | Quantidade/custo | MÉDIA | Padrão de uso |
+
+## CONDITIONS.CSV
+
+| Coluna | Tipo | Sensibilidade | Razão |
+|--------|------|--------------|--------|
+| PATIENT | Referência | CRÍTICA | Linkagem a paciente específico |
+| DESCRIPTION | Diagnóstico | ALTA | Informação de saúde sensível |
+| START, STOP | Datas | MÉDIA | Timeline da condição |
+
+## CLASSIFICAÇÃO GERAL
+
+Dados CRÍTICOS (nunca compartilhar sem anonimização):
+- SSN, DRIVERS, PASSPORT (identificadores governamentais)
+- Nomes completos (FIRST + LAST)
+- Linkagens (PATIENT → ENCOUNTERS → CONDITIONS → MEDICATIONS)
+
+Dados ALTOS (precisam de criptografia/mascaramento):
+- Datas de nascimento
+- Endereços/geolocalização
+- Diagnósticos específicos
+- Custos/despesas médicas
+
+Dados MÉDIOS (podem ser compartilhados com precaução):
+- Idade em faixas (em vez de data exata)
+- Código de condição (sem descrição)
+- Agregações (totais, não individuais)
+
+## APLICAÇÃO AO PROJETO
+
+Será implementado em:
+1. Etapa 5.2 — Classificação de sensibilidade (YAML)
+2. Etapa 5.3 — Linhagem (rastrear quais colunas vão pra banco)
+3. Etapa 2.2 — Validação de schema (pandera)
+4. Projeto 2 — API com mascaramento de identificadores
