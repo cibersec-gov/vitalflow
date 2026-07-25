@@ -1,0 +1,22 @@
+version: '2.2'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: vitalflow_postgres
+    environment:
+      POSTGRES_USER: vitalflow_user
+      POSTGRES_PASSWORD: vitalflow_pass
+      POSTGRES_DB: vitalflow_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vitalflow_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
